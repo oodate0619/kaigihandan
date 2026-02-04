@@ -1,177 +1,725 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>会議60分 → 判断3分</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>第2号シミュレーター｜会議60分→判断3分（要点抽出）</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --primary:#2563eb;
+      --primary2:#1d4ed8;
+      --soft:#eff6ff;
+      --softLine:#bfdbfe;
+      --good:#10b981;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --shadow: 0 2px 10px rgba(17,24,39,.06);
+      --radius:14px;
+    }
 
-<style>
-body{
-  margin:0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Hiragino Kaku Gothic ProN","Noto Sans JP", sans-serif;
-  background:#f5f7fb;
-  color:#1f2937;
-}
-.container{
-  max-width:900px;
-  margin:0 auto;
-  padding:20px 16px 40px;
-}
-header{
-  background:#ffffff;
-  border-radius:12px;
-  padding:20px;
-  box-shadow:0 2px 8px rgba(0,0,0,.05);
-}
-h1{
-  font-size:22px;
-  margin:0 0 6px;
-}
-header p{
-  margin:0;
-  color:#4b5563;
-  font-size:14px;
-}
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
 
-.step{
-  background:#ffffff;
-  border-radius:12px;
-  padding:18px;
-  margin-top:16px;
-  box-shadow:0 2px 8px rgba(0,0,0,.05);
-}
-.step h2{
-  font-size:16px;
-  margin:0 0 8px;
-}
-.step small{
-  color:#6b7280;
-}
+    .wrap{max-width:920px;margin:0 auto;padding:18px 14px 36px;}
+    header{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px 16px 14px;
+    }
+    h1{
+      margin:0 0 6px;
+      font-size:20px;
+      line-height:1.25;
+      letter-spacing:.01em;
+    }
+    .sub{
+      margin:0;
+      color: var(--muted);
+      font-size:14px;
+      line-height:1.55;
+    }
 
-textarea{
-  width:100%;
-  min-height:220px;
-  padding:12px;
-  font-size:15px;
-  line-height:1.6;
-  border-radius:8px;
-  border:1px solid #d1d5db;
-}
+    .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .pill{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fafafa;
+      color: var(--muted);
+    }
 
-.actions{
-  margin-top:10px;
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-}
+    .steps{
+      display:grid;
+      gap:12px;
+      margin-top:12px;
+    }
 
-button{
-  padding:10px 14px;
-  font-size:14px;
-  border-radius:8px;
-  border:none;
-  cursor:pointer;
-}
-.primary{
-  background:#2563eb;
-  color:#fff;
-}
-.secondary{
-  background:#e5e7eb;
-  color:#111827;
-}
+    .card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
 
-.output{
-  background:#f0f7ff;
-  border:1px solid #bfdbfe;
-  border-radius:10px;
-  padding:14px;
-  margin-top:10px;
-}
-.output h3{
-  margin:0 0 6px;
-  font-size:14px;
-  color:#1d4ed8;
-}
-pre{
-  margin:0;
-  white-space:pre-wrap;
-  font-size:14px;
-  line-height:1.6;
-}
-.notice{
-  font-size:12px;
-  color:#6b7280;
-  margin-top:10px;
-}
-</style>
+    .stepHead{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .stepTitle{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .stepNo{
+      min-width:42px;
+      height:28px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      background: var(--soft);
+      border:1px solid var(--softLine);
+      color: var(--primary2);
+      font-weight:800;
+      font-size:13px;
+    }
+    h2{
+      margin:0;
+      font-size:16px;
+      line-height:1.2;
+    }
+    .hint{
+      color: var(--muted);
+      font-size:12px;
+      line-height:1.5;
+      margin:0;
+      max-width:380px;
+      text-align:right;
+    }
+
+    .note{
+      margin:8px 0 10px;
+      padding:10px 12px;
+      border-radius:12px;
+      background:#fafafa;
+      border:1px dashed #d1d5db;
+      color: var(--muted);
+      font-size:13px;
+      line-height:1.55;
+    }
+
+    textarea{
+      width:100%;
+      min-height:240px;
+      resize:vertical;
+      padding:12px;
+      border-radius:12px;
+      border:1px solid #d1d5db;
+      outline:none;
+      background:#ffffff;
+      color: var(--text);
+      font-size:15px;
+      line-height:1.65;
+    }
+    textarea:focus{
+      border-color: rgba(37,99,235,.55);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    .btnRow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    button{
+      border:none;
+      cursor:pointer;
+      padding:11px 13px;
+      border-radius:12px;
+      font-size:14px;
+      font-weight:750;
+      letter-spacing:.01em;
+      line-height:1;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    button.primary{
+      background: var(--primary);
+      color:#fff;
+    }
+    button.primary:hover{background: var(--primary2);}
+    button.secondary{
+      background:#eef2ff;
+      color:#1e3a8a;
+    }
+    button.ghost{
+      background: transparent;
+      border:1px solid var(--line);
+      color: var(--muted);
+      font-weight:700;
+    }
+    button:disabled{opacity:.55;cursor:not-allowed}
+
+    .status{
+      margin-top:10px;
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      color: var(--muted);
+      font-size:13px;
+      line-height:1.55;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px;flex:0 0 auto;margin-top:4px;
+      background: var(--good);
+    }
+    .dot.warn{background:var(--warn)}
+    .dot.danger{background:var(--danger)}
+
+    .outGrid{display:grid;gap:10px;margin-top:10px}
+    .outBlock{
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#ffffff;
+      padding:12px;
+    }
+    .outBlock.highlight{
+      border-color: var(--softLine);
+      background: var(--soft);
+    }
+    .outHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    .outHead h3{
+      margin:0;
+      font-size:14px;
+      color:#0f172a;
+    }
+    .badge{
+      font-size:11px;
+      padding:4px 9px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color: var(--muted);
+      background:#fafafa;
+      white-space:nowrap;
+    }
+    pre{
+      margin:0;
+      white-space:pre-wrap;
+      word-break:break-word;
+      font-size:14px;
+      line-height:1.7;
+      color:#0f172a;
+    }
+    .foot{
+      margin-top:10px;
+      color: var(--muted);
+      font-size:12px;
+      line-height:1.55;
+    }
+
+    .twoCols{
+      display:grid;
+      gap:12px;
+    }
+    @media(min-width:900px){
+      .twoCols{grid-template-columns: 1fr 1fr;}
+    }
+  </style>
 </head>
 
 <body>
-<div class="container">
+  <div class="wrap">
+    <header>
+      <h1>会議60分 → 判断3分（右腕体験）</h1>
+      <p class="sub">
+        会議メモ／議事録／長文の「読む・探す」をやめて、<b>判断だけ</b>できる形に要点抽出します。
+        共有・連携はしません（体感デモ専用）。
+      </p>
+      <div class="pills">
+        <div class="pill">対象：社長・管理職</div>
+        <div class="pill">入力：貼るだけ／音声OK</div>
+        <div class="pill">出力：決定事項＋ToDo＋判断1行</div>
+        <div class="pill">方針：80点安定／安全優先</div>
+      </div>
+    </header>
 
-<header>
-  <h1>会議60分 → 判断3分</h1>
-  <p>会議メモや議事録を「判断できる形」に要点抽出します（体感デモ）</p>
-</header>
+    <div class="steps">
+      <!-- STEP 1 -->
+      <section class="card">
+        <div class="stepHead">
+          <div class="stepTitle">
+            <div class="stepNo">STEP 1</div>
+            <h2>大量の会議メモ・議事録を貼る（整理不要）</h2>
+          </div>
+          <p class="hint">※ 個人名・取引先名・金額・評価表現は入れず「事実」だけ</p>
+        </div>
 
-<div class="step">
-  <h2>STEP 1｜会議メモを貼る</h2>
-  <small>※ 個人名・取引先名・金額は入れず、事実のみでOK</small>
-  <textarea id="input" placeholder="ここに会議メモや議事録を貼ってください（整理不要）"></textarea>
-</div>
+        <div class="note">
+          <b>入力のコツ：</b>文章に整えないでOK。雑な箇条書き、断片メモ、会議ログの貼り付けで十分です。<br>
+          （例）「A案かB案で迷い」「来週までに見積」「制作が詰まってる」など。
+        </div>
 
-<div class="step">
-  <h2>STEP 2｜要点を抽出する</h2>
-  <div class="actions">
-    <button class="primary" onclick="generate()">要点を抽出する</button>
-    <button class="secondary" onclick="setDemo()">デモ入力を入れる</button>
+        <textarea id="input" placeholder="ここに会議メモ／議事録／長文を貼り付けてください（“読む気がしない量”でもOK）"></textarea>
+
+        <div class="btnRow">
+          <button class="secondary" id="btnDemoA">🔍 デモ入力：大量の経営会議ログ</button>
+          <button class="secondary" id="btnDemoB">🔍 デモ入力：大量の部門会議ログ</button>
+          <button class="ghost" id="btnVoice">🎙️ 音声入力（開始）</button>
+        </div>
+
+        <div class="status" id="status">
+          <span class="dot"></span>
+          <span>ローカルで動作します（外部送信なし）。音声入力は対応ブラウザのみ（Chrome系推奨）。</span>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="card">
+        <div class="stepHead">
+          <div class="stepTitle">
+            <div class="stepNo">STEP 2</div>
+            <h2>要点を抽出する（判断できる形に圧縮）</h2>
+          </div>
+          <p class="hint">※ 創作はしません（入力された事実から整理）</p>
+        </div>
+
+        <div class="btnRow">
+          <button class="primary" id="btnGenerate">要点を抽出する</button>
+          <button class="secondary" id="btnCopy">出力をコピー</button>
+          <button class="ghost" id="btnClear">クリア</button>
+        </div>
+
+        <div class="status" id="status2" style="margin-top:10px;">
+          <span class="dot warn"></span>
+          <span>生成後は、下のSTEP 3に「決定事項／ToDo／判断1行」が表示されます。</span>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="card">
+        <div class="stepHead">
+          <div class="stepTitle">
+            <div class="stepNo">STEP 3</div>
+            <h2>判断できる形で確認する（1画面）</h2>
+          </div>
+          <p class="hint">※ 本出力は判断補助です。最終判断は人が行います。</p>
+        </div>
+
+        <div class="twoCols">
+          <div class="outGrid">
+            <div class="outBlock" id="blkDecision">
+              <div class="outHead">
+                <h3>① 決定事項</h3>
+                <span class="badge">確定／未確定を分離</span>
+              </div>
+              <pre id="outDecision">（未生成）</pre>
+            </div>
+
+            <div class="outBlock" id="blkTodo">
+              <div class="outHead">
+                <h3>② 次のToDo</h3>
+                <span class="badge">誰が／いつまで／何を</span>
+              </div>
+              <pre id="outTodo">（未生成）</pre>
+            </div>
+          </div>
+
+          <div class="outGrid">
+            <div class="outBlock" id="blkOneLine">
+              <div class="outHead">
+                <h3>③ 管理職向け1行サマリ</h3>
+                <span class="badge">判断すべき論点</span>
+              </div>
+              <pre id="outOneLine">（未生成）</pre>
+            </div>
+
+            <div class="outBlock">
+              <div class="outHead">
+                <h3>注意（安全）</h3>
+                <span class="badge">デモ用途</span>
+              </div>
+              <pre id="outSafety">※ 個人情報・機密情報を扱う場合は社内ルールに従ってください。
+※ このデモは「導入前の体感」用途です（共有・連携は想像できれば十分）。</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <b>このデモで伝わること：</b>「読まなくていい」ではなく「判断だけすればいい」状態を作れるかどうか。
+        </div>
+      </section>
+    </div>
   </div>
-</div>
 
-<div class="step">
-  <h2>STEP 3｜判断できる形で確認</h2>
+  <script>
+    // ---------------------------
+    // Demo Inputs（"読む気がしない量"が正解）
+    // ---------------------------
+    const DEMO_A = `【経営会議ログ（未整理メモの束／例）】
+- 1月売上：前年差-8%。粗利率も下がっている。原因が広告なのか単価なのか不明。
+- 広告：CPA上がってる。止めるとリード減る。増やすと赤字怖い。どっち？
+- LP：FVが弱いかも。事例が下にある。フォーム項目多い。CVR落ちてる。
+- 現場：制作が詰まってる。修正が遅い。担当の優先順位が曖昧。
+- 営業：商談化はしてるが、提案の質がバラつく。テンプレ必要？
+- 採用：営業1名ほしい。今期いける？条件どうする？求人票弱い。応募が少ない。
+- 既存：解約は増えてないが、アップセルが鈍い。提案の導線が弱い。
+- 予算：2月は広告+20%にする案。まずLP改善が先？順番どうする？
+- 競合：値下げしてきたらしい。うちは価格維持でいく？理由づけ必要。
+- 顧客：問い合わせはあるが温度差。初回で刺さらない。何が刺さってる？
+- 施策案：FVコピー差し替え、フォーム短縮、事例を上へ、CTA見直し、追客文面整理。
+- 論点：広告を増やす/維持/減らす。LP改修の優先度。採用を今すぐやるか。
+- “決めること”が散らかってる。結局なにを判断すればいい？
+- 次回まで：現状数字の整理、LP改善の仮説3案、採用要件のたたき、提案テンプレの叩き台。
+- 課題：誰がいつまでに何をやるか、会議で決めきれてない。
+- 来週：役員報告もある。短く説明できる資料が必要。`;
 
-  <div class="output">
-    <h3>① 決定事項</h3>
-    <pre id="outDecision">（未生成）</pre>
-  </div>
+    const DEMO_B = `【部門会議ログ（未整理メモの束／例）】
+- 案件A：提案書作成中。先方の決裁者が誰か不明。確認質問が必要。
+- 案件B：先方返信待ち。期日がズレそう。連絡の優先度上げる。
+- 進捗：見積の前提が揃ってない。要件が曖昧。手が止まってる。
+- 制作：デザイン修正が積み上がってる。どれから？優先順位が決まってない。
+- 営業：提案構成のテンプレがない。人によってズレる。手戻り増。
+- CS：既存対応で時間が溶けてる。FAQ整備が必要？でも誰がやる？
+- “決めた”っぽい話：今週中に提案構成の叩き台を作る。確認質問を送る（と言った）。
+- ただし担当が曖昧。期限も曖昧。次回までにって言いがち。
+- 納期：来週水曜までに初稿必要。間に合う？間に合わせるなら何を切る？
+- 論点：案件Aを優先するか、案件Bを先に片付けるか。制作の割当どうするか。
+- 次回まで：提案の骨子、質問リスト、必要資料の洗い出し、制作優先順位の仮案。
+- 詰まり：要件確認が遅い／担当不明／期限曖昧／手戻りが多い。`;
 
-  <div class="output">
-    <h3>② 次のToDo</h3>
-    <pre id="outTodo">（未生成）</pre>
-  </div>
+    // ---------------------------
+    // Utilities
+    // ---------------------------
+    const $ = (id) => document.getElementById(id);
 
-  <div class="output">
-    <h3>③ 管理職向け1行サマリ</h3>
-    <pre id="outOneLine">（未生成）</pre>
-  </div>
+    function normalizeText(t){
+      return (t || "")
+        .replace(/\r\n/g,"\n")
+        .replace(/[ \t]+/g," ")
+        .trim();
+    }
 
-  <div class="notice">
-    ※ 本出力は判断補助です。最終判断は人が行ってください。
-  </div>
-</div>
+    function splitLines(text){
+      return normalizeText(text)
+        .split("\n")
+        .map(l => l.trim())
+        .filter(Boolean);
+    }
 
-</div>
+    // Heuristics（決定論的 = 80点安定）
+    const KW_DECIDED = ["決定", "決めた", "確定", "合意", "やる", "実施", "進める", "採用する", "導入する", "変更する"];
+    const KW_PENDING = ["未確定", "保留", "検討", "迷い", "悩み", "課題", "論点", "判断", "決めること", "要判断", "どっち", "優先", "方向性"];
+    const KW_TODO = ["次回まで", "TODO", "ToDo", "やること", "対応", "宿題", "確認", "作成", "修正", "送る", "連絡", "整理", "洗い出し", "準備", "たたき", "叩き台"];
 
-<script>
-function setDemo(){
-document.getElementById("input").value =
-"・売上が想定より下振れ\n・広告費を増やすか判断が必要\n・LP改善案を来週までに整理\n・採用は営業1名を優先";
-}
+    const DATE_PATTERNS = [
+      /(\d{1,2})\/(\d{1,2})/g,
+      /(\d{1,2})月(\d{1,2})日/g,
+      /(今週|来週|今月|来月)([^\s、。]*)/g,
+      /(今日|明日|あさって)/g
+    ];
 
-function generate(){
-document.getElementById("outDecision").textContent =
-"【未確定】\n・広告費を増やすかどうか";
+    function extractDeadline(line){
+      for (const re of DATE_PATTERNS){
+        const m = line.match(re);
+        if (m && m.length) return m[0];
+      }
+      const mm = line.match(/([^、。]{0,12}までに)/);
+      if (mm) return mm[1];
+      return "";
+    }
 
-document.getElementById("outTodo").textContent =
-"・LP改善案を来週までに整理\n・採用要件をまとめる";
+    function extractOwner(line){
+      let m = line.match(/^(.{1,12}?)(さん|氏)?\s*[:：]/);
+      if (m) return (m[1] + (m[2] || "")).trim();
 
-document.getElementById("outOneLine").textContent =
-"今回あなたが判断すべき論点は「広告費を増やすかどうか」です。";
-}
-</script>
+      m = line.match(/(担当|オーナー|責任者)\s*[:：]\s*([^、。]{1,12})/);
+      if (m) return m[2].trim();
 
+      m = line.match(/^(営業|採用|広報|開発|制作|経理|総務|CS|PM|上長|社長|管理職)\b/);
+      if (m) return m[1];
+
+      return "";
+    }
+
+    function isLikelyTodo(line){
+      const hitKW = KW_TODO.some(k => line.includes(k));
+      const hitVerb = /(\S+)(する|作る|送る|確認|修正|整理|準備|洗い出し|連絡|提出|作成)\b/.test(line);
+      return hitKW || hitVerb;
+    }
+
+    function isLikelyDecided(line){
+      return KW_DECIDED.some(k => line.includes(k)) && !KW_PENDING.some(k => line.includes(k));
+    }
+
+    function isLikelyPending(line){
+      return KW_PENDING.some(k => line.includes(k)) || /[？?]/.test(line) || /A\/B|どちら|増やす|減らす|維持/.test(line);
+    }
+
+    function compactBullets(items, max=7){
+      const uniq = [];
+      const seen = new Set();
+      for (const it of items){
+        const x = it.replace(/^[-・●\s]+/,"").trim();
+        if (!x) continue;
+        const key = x.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        uniq.push("・" + x);
+        if (uniq.length >= max) break;
+      }
+      return uniq.length ? uniq.join("\n") : "・（該当なし）";
+    }
+
+    function makeOneLine(pendings){
+      if (!pendings.length) return "今回、あなたが判断すべき論点は「特になし（次のToDoの確認のみ）」です。";
+      const pick = pendings[0].replace(/^[-・●\s]+/,"").trim();
+      const short = pick.length > 28 ? pick.slice(0,28) + "…" : pick;
+      return `今回、あなたが判断すべき論点は「${short}」です。`;
+    }
+
+    function buildOutput(inputText){
+      const lines = splitLines(inputText);
+      if (!lines.length){
+        return {
+          decision: "（入力が空です）",
+          todo: "（入力が空です）",
+          oneLine: "（入力が空です）"
+        };
+      }
+
+      const decided = [];
+      const pending = [];
+      const todos = [];
+
+      for (const line of lines){
+        if (line.length <= 1) continue;
+
+        if (isLikelyPending(line)) pending.push(line);
+        if (isLikelyDecided(line)) decided.push(line);
+
+        if (isLikelyTodo(line)){
+          const owner = extractOwner(line);
+          const deadline = extractDeadline(line);
+          let core = line.replace(/^[-・●\s]+/,"").trim();
+          core = core.replace(/^(次回まで|TODO|ToDo|やること|対応|宿題)\s*[:：]?\s*/,"");
+
+          let formatted = core;
+          if (owner || deadline){
+            const parts = [];
+            if (owner) parts.push(owner);
+            if (deadline) parts.push(deadline);
+            formatted = `（${parts.join(" / ")}）` + core;
+          }
+          todos.push(formatted);
+        }
+      }
+
+      if (pending.length === 0){
+        for (const line of lines){
+          if (/[？?]/.test(line) || /A\/B|どちら|優先|増やすか|維持か|方向性/.test(line)){
+            pending.push(line);
+          }
+        }
+      }
+
+      const decisionBlock =
+`【確定】\n${compactBullets(decided, 6)}\n\n【未確定（判断待ち）】\n${compactBullets(pending, 6)}`;
+
+      const todoBlock = compactBullets(todos, 8);
+      const oneLine = makeOneLine(pending);
+
+      return { decision: decisionBlock, todo: todoBlock, oneLine };
+    }
+
+    function setHighlight(on=true){
+      const ids = ["blkDecision","blkTodo","blkOneLine"];
+      for (const id of ids){
+        const el = $(id);
+        if (!el) continue;
+        el.classList.toggle("highlight", on);
+      }
+      if (on){
+        setTimeout(()=>setHighlight(false), 900);
+      }
+    }
+
+    function setStatus(dotClass, text){
+      const el = $("status2");
+      const dot = dotClass === "danger" ? "dot danger" : (dotClass === "warn" ? "dot warn" : "dot");
+      el.innerHTML = `<span class="${dot}"></span><span>${text}</span>`;
+    }
+
+    // ---------------------------
+    // Actions
+    // ---------------------------
+    function generate(){
+      const input = $("input").value;
+      const out = buildOutput(input);
+      $("outDecision").textContent = out.decision;
+      $("outTodo").textContent = out.todo;
+      $("outOneLine").textContent = out.oneLine;
+      setHighlight(true);
+      setStatus("good","生成しました。STEP 3 を見て「判断すべき論点」が一行で取れているか確認してください。");
+    }
+
+    function allOutputText(){
+      return [
+        "【決定事項】",
+        $("outDecision").textContent,
+        "",
+        "【次のToDo】",
+        $("outTodo").textContent,
+        "",
+        "【管理職向け1行サマリ】",
+        $("outOneLine").textContent,
+        "",
+        "※本出力は判断補助用の要約です。最終判断は人が行います。"
+      ].join("\n");
+    }
+
+    async function copyOut(){
+      const text = allOutputText();
+      try{
+        await navigator.clipboard.writeText(text);
+        setStatus("good","出力をコピーしました。必要ならそのまま貼り付けて使えます。");
+      }catch(e){
+        try{
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          setStatus("good","出力をコピーしました（互換モード）。");
+        }catch(err){
+          setStatus("danger","コピーできませんでした。ブラウザの権限設定をご確認ください。");
+        }
+      }
+    }
+
+    function clearAll(){
+      $("input").value = "";
+      $("outDecision").textContent = "（未生成）";
+      $("outTodo").textContent = "（未生成）";
+      $("outOneLine").textContent = "（未生成）";
+      setStatus("warn","クリアしました。デモ入力ボタンで「大量ログ」を入れて体感できます。");
+    }
+
+    // ---------------------------
+    // Voice input (Web Speech API)
+    // ---------------------------
+    let recognition = null;
+    let isListening = false;
+
+    function setupSpeech(){
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return null;
+
+      const r = new SpeechRecognition();
+      r.lang = "ja-JP";
+      r.interimResults = true;
+      r.continuous = true;
+
+      let finalText = "";
+
+      r.onstart = () => {
+        isListening = true;
+        $("btnVoice").textContent = "⏹️ 音声入力（停止）";
+        $("status").innerHTML = `<span class="dot"></span><span>音声入力中…（途中でもOK。止めたら「要点を抽出する」を押してください）</span>`;
+      };
+
+      r.onend = () => {
+        isListening = false;
+        $("btnVoice").textContent = "🎙️ 音声入力（開始）";
+        $("status").innerHTML = `<span class="dot"></span><span>音声入力を停止しました。STEP 2 の「要点を抽出する」で出力します。</span>`;
+      };
+
+      r.onerror = (e) => {
+        $("status").innerHTML = `<span class="dot danger"></span><span>音声入力エラー：${e.error || "不明"}（対応ブラウザ/権限をご確認ください）</span>`;
+      };
+
+      r.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++){
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal){
+            finalText += t + "\n";
+          }else{
+            interim += t;
+          }
+        }
+
+        const base = $("input").value.trim();
+        const combined = (base ? base + "\n" : "") + finalText + (interim ? ("（途中）" + interim) : "");
+        $("input").value = combined.trim();
+      };
+
+      return r;
+    }
+
+    function toggleVoice(){
+      if (!recognition) {
+        $("status").innerHTML = `<span class="dot warn"></span><span>このブラウザは音声入力に未対応です（Chrome系を推奨）。</span>`;
+        return;
+      }
+      if (isListening){
+        recognition.stop();
+      }else{
+        try{
+          recognition.start();
+        }catch(e){
+          $("status").innerHTML = `<span class="dot warn"></span><span>音声入力を開始できませんでした。少し待ってもう一度お試しください。</span>`;
+        }
+      }
+    }
+
+    // ---------------------------
+    // Bind
+    // ---------------------------
+    window.addEventListener("DOMContentLoaded", () => {
+      recognition = setupSpeech();
+
+      $("btnGenerate").addEventListener("click", generate);
+      $("btnCopy").addEventListener("click", copyOut);
+      $("btnClear").addEventListener("click", clearAll);
+
+      $("btnDemoA").addEventListener("click", () => {
+        $("input").value = DEMO_A;
+        $("status").innerHTML = `<span class="dot"></span><span>デモ入力（大量の経営会議ログ）をセットしました。STEP 2 の「要点を抽出する」を押してください。</span>`;
+        setStatus("warn","デモ入力を入れました。STEP 2 で要点抽出してください。");
+      });
+
+      $("btnDemoB").addEventListener("click", () => {
+        $("input").value = DEMO_B;
+        $("status").innerHTML = `<span class="dot"></span><span>デモ入力（大量の部門会議ログ）をセットしました。STEP 2 の「要点を抽出する」を押してください。</span>`;
+        setStatus("warn","デモ入力を入れました。STEP 2 で要点抽出してください。");
+      });
+
+      $("btnVoice").addEventListener("click", toggleVoice);
+
+      // 初期ガイド
+      setStatus("warn","まずは「デモ入力：大量ログ」→「要点を抽出する」で体感してください。");
+    });
+  </script>
 </body>
 </html>
